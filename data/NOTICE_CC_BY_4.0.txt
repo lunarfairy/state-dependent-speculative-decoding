@@ -1,0 +1,21 @@
+Third-Party Data Attribution and License Notice
+
+Files covered:
+- AzureLLMInferenceTrace_code.csv
+  SHA-256: 54e9a6d2a4bd06ba1e060304b900abbc74cbea53de96506e60fe5bb4f2277fb6
+- AzureLLMInferenceTrace_conv.csv
+  SHA-256: 2f1e5b666d4e3055fdbba98598ce2ec307767b9064e03e2fa46676dbcc7d0bf8
+
+Source:
+Microsoft Azure Public Dataset — Azure LLM Inference Traces 2023
+Dataset page: https://github.com/Azure/AzurePublicDataset/blob/master/AzureLLMInferenceDataset2023.md
+Repository:   https://github.com/Azure/AzurePublicDataset
+
+License:
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+License text: https://github.com/Azure/AzurePublicDataset/blob/master/LICENSE
+
+Status:
+Both CSV trace files are included unchanged from the upstream Microsoft Azure
+Public Dataset release (verified via SHA-256 in src/check_data.py). This license
+is separate from the MIT License governing the original code in this repository.
