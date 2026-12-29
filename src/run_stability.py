@@ -63,6 +63,8 @@ def action(rule, x, y):
     if rule == "AR":
         return (0, 0)
     N = x + y
+    if N == 0:
+        return (0, 0)  # No requests can receive draft tokens.
     if rule == "token":
         w = np.array([1.0, 1.0])
     elif rule == "work":

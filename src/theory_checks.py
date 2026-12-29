@@ -94,6 +94,7 @@ for wname in ["completion", "token", "work"]:
 
 # Exact end-of-sequence identity (Lemma 1): E min(R, G) = E_k(alpha (1-1/L)), P(R <= G) = E_k(.)/L
 rng = np.random.default_rng(11); worst = 0.0
+mean_errors, finish_errors, short_errors = [], [], []
 for _ in range(40):
     al = rng.uniform(.3, .95); L = rng.uniform(2, 200); k = int(rng.integers(0, 7)); n = 400000
     A = np.minimum(rng.geometric(1 - al, n) - 1, k)          # leading successes, capped at k
@@ -101,6 +102,13 @@ for _ in range(40):
     ae = al * (1 - 1 / L)
     e1 = abs(np.minimum(R, G).mean() / float(M.E(k, ae)) - 1); e2 = abs((R <= G).mean() / (float(M.E(k, ae)) / L) - 1)
     worst = max(worst, e1, e2 if L < 50 else 0)
+    mean_errors.append(e1)
+    finish_errors.append(e2)
+    if L < 50:
+        short_errors.append(e2)
+print(f"Maximum relative Monte Carlo errors: mean gain {max(mean_errors):.4%} ({len(mean_errors)} cases), "
+      f"completion {max(short_errors):.4%} ({len(short_errors)} cases with L < 50), "
+      f"completion {max(finish_errors):.4%} ({len(finish_errors)} cases overall)")
 print(f"Exact geometric truncation identity: largest relative Monte Carlo deviation (mean gain for all cases, completion probability only for L < 50) {worst:.4f} (400,000 draws each)")
 
 # Theorem 2(b) at the cap: speculation raises capped capacity iff U > B D

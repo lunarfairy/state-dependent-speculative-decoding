@@ -143,7 +143,7 @@ def table2():
     def head(cap, label):
         return [r"\begin{table}[!ht]", r"\centering", r"\caption{" + cap + "}", r"\label{" + label + "}",
                 r"\footnotesize", r"\begin{tabular}{llrrrr}", r"\toprule",
-                r"Load & Policy & Capped util. & Model & Simulation & Dev. (\%)\\", r"\midrule"]
+                r"Load & Policy & Capped utilization & Model & Simulation & Deviation (\%)\\", r"\midrule"]
     out = []
     for cls, cap, label in [("conv", "Validation details, conversation class: model and simulated mean response times (ms) with 95\\% confidence half-widths.", "tab:ecvalid"),
                             ("code", "Validation details, code class, and two classes (Azure mix).", "tab:ecvalid2")]:
@@ -217,7 +217,7 @@ def table3():
     L += [r"\midrule", "Best static depths (common; per class) & " + " & ".join(f"{kcom(r_)}; {kpc(r_)}" for r_ in rhos) + r"\\",
           "States in the truncated grid & " + " & ".join(f"{int(dg.loc[r_,'states']):,}" for r_ in rhos) + r"\\",
           r"\bottomrule", r"\end{tabular}",
-          notes(r"Capped Markov decision process ($B=256$; batch composition above the cap proportional to the numbers present), effective acceptance rates, draft lengths $0,\dots,6$. Weights: token $w_j=1$, completion $w_j=1/L_j$, work $w_j=b_j^{\mathrm{eff}}$, time per token $w_j=c_j(M)$ of \eqref{eq:tpt}. Load $\rho=\sum_j\lambda_jL_j(b_j+a/B)$. The optimum is computed by policy iteration and certified by Bellman bounds (Table~\ref{tab:ecdiag}). Static benchmarks minimize average queue length among depths with boundary mass below $10^{-8}$ (per-class pairs through $\rho=0.7$); ``unstable'' marks rules whose stationary mass at the grid boundary exceeds $10^{-6}$, which indicates that the rule is unstable or too close to its stability limit for the truncated model to resolve; 0.000 denotes a gap below 0.0005\%.", "0.95"),
+          notes(r"Capped Markov decision process ($B=256$; batch composition above the cap proportional to the numbers present), effective acceptance rates, draft lengths $0,\dots,6$. Weights: token $w_j=1$, completion $w_j=1/L_j$, work $w_j=b_j^{\mathrm{eff}}$, time per token $w_j=c_j(M)$ of \eqref{eq:tpt}. Load $\rho=\sum_j\lambda_jL_j(b_j+a/B)$. Policy iteration minimizes the mean number in the system. Bellman bounds certify this objective (Table~\ref{tab:ecdiag}). Static benchmarks minimize average queue length among depths with boundary mass below $10^{-8}$ (per-class pairs through $\rho=0.7$); ``unstable'' marks rules whose stationary mass at the grid boundary exceeds $10^{-6}$, which indicates that the rule is unstable or too close to its stability limit for the truncated model to resolve; 0.000 denotes a gap below 0.0005\%.", "0.95"),
           r"\end{table}"]
     wr("tab3_twoclass.tex", L)
 
@@ -261,8 +261,8 @@ def table3():
 def table4():
     f = rd("factorial.csv")
     designs = list(dict.fromkeys(f.design))
-    cols = [("AR", "No spec."), ("common", "Common"), ("common_MDP", "Common MDP"), ("token", "Token"),
-            ("completion", "Compl."), ("work", "Work"), ("tpt", "Time/token")]
+    cols = [("AR", "No draft"), ("common", "Common"), ("common_MDP", "Best common"), ("token", "Token"),
+            ("completion", "Completion"), ("work", "Work"), ("tpt", "Time/token")]
     L = [r"\begin{table}[!ht]", r"\centering",
          r"\caption{Which weights? Gaps to the optimal policy (\%) in two-class designs that separate acceptance, length and cache cost.}",
          r"\label{tab:factorial}", r"\footnotesize", r"\setlength{\tabcolsep}{4pt}", r"\begin{tabular}{lrr" + "r" * len(cols) + "}", r"\toprule",
@@ -278,7 +278,7 @@ def table4():
                 cells.append(pct(g, 2, tiny=5e-3) if np.isfinite(g) else "unst.")
             L.append(f"\\quad & {x.rho:.1f} & {x.MDP:,.0f} & " + " & ".join(cells) + r"\\")
     L += [r"\bottomrule", r"\end{tabular}",
-          notes(r"Capped average-cost MDPs ($B=256$) except the stylized design (uncapped, $a=1$, $d=0.1$). Equal work means equal $\lambda_j L_j b_j$ across classes. Designs: \emph{Acceptance}: equal lengths and costs (conversation values), acceptance rates as stated, equal arrival rates. \emph{Easy class longer/shorter}: acceptance 0.9 and 0.3 with output lengths 211.1 and 140 tokens, assigned to the easy class or to the hard one. \emph{Length only}: code and conversation lengths, equal acceptance 0.71 and costs, equal work shares. \emph{Code and conversation, equal work}: the calibrated classes with equal work shares. \emph{Long and short prompts}: conversation requests with prompts of at least 2,048 and below 256 tokens (trace proportions, or equal work). \emph{Stylized}: lengths 20 and 80, $b=(4,1)$, $v=(3.3,0.9)$, acceptance 0.8. ``Common'': one depth per step chosen online for the batch's token throughput; ``Common MDP'': best policy restricted to equal depths. Entries below 0.005 are shown as 0.00.", "0.97"),
+          notes(r"Capped average-cost MDPs ($B=256$) except the stylized design (uncapped, $a=1$, $d=0.1$). Gaps use the mean number in the system and agree with response-time gaps to the precision shown. Equal work means equal $\lambda_j L_j b_j$ across classes. Designs: \emph{Acceptance}: equal lengths and costs (conversation values), acceptance rates as stated, equal arrival rates. \emph{Easy class longer/shorter}: acceptance 0.9 and 0.3 with output lengths 211.1 and 140 tokens, assigned to the easy class or to the hard one. \emph{Length only}: code and conversation lengths, equal acceptance 0.71 and costs, equal work shares. \emph{Code and conversation, equal work}: the calibrated classes with equal work shares. \emph{Long and short prompts}: conversation requests with prompts of at least 2,048 and below 256 tokens (trace proportions, or equal work). \emph{Stylized}: lengths 20 and 80, $b=(4,1)$, $v=(3.3,0.9)$, acceptance 0.8. ``Common'': one depth per step chosen online for the batch's token throughput; ``Best common'': best policy restricted to equal depths. Entries below 0.005 are shown as 0.00.", "0.97"),
           r"\end{table}"]
     wr("tab4_factorial.tex", L)
 
@@ -389,14 +389,14 @@ def table_sens():
     L = [r"\begin{table}[!ht]", r"\centering",
          r"\caption{Single-class sensitivity (conversation costs and lengths) to the verification overhead $\nu$, the acceptance rate $\alpha$ and the drafting cost $d$.}",
          r"\label{tab:sens}", r"\footnotesize", r"\setlength{\tabcolsep}{3.5pt}", r"\begin{tabular}{rrrlrrrrrrrr}", r"\toprule",
-         r" & & & & & & & \multicolumn{3}{c}{Gain vs.\ no spec.\ (\%)} & \multicolumn{2}{c}{Gain vs.\ best static (\%)}\\",
+         r" & & & & & & & \multicolumn{3}{c}{Gain over no draft (\%)} & \multicolumn{2}{c}{Gain over best static (\%)}\\",
          r"\cmidrule(lr){8-10}\cmidrule(lr){11-12}",
-         r"$\nu$ & $\alpha$ & $d$ & Regime & $\bar n$ & $k^*(1)$ & Cap.\ ratio & $\rho=0.3$ & $\rho=0.6$ & $\rho=0.9$ & $\rho=0.3$ & $\rho=0.6$\\", r"\midrule"]
+         r"$\nu$ & $\alpha$ & $d$ & Regime & $\bar n$ & $k^*(1)$ & Capacity ratio & $\rho=0.3$ & $\rho=0.6$ & $\rho=0.9$ & $\rho=0.3$ & $\rho=0.6$\\", r"\midrule"]
     for _, r_ in s.iterrows():
         nb = r"$\infty$" if not np.isfinite(float(r_.nbar)) else f"{float(r_.nbar):,.0f}"
         L.append(f"{r_.nu:.3f} & {r_.alpha:.2f} & {r_.d:.2f} & {reg[r_.regime]} & {nb} & {int(r_.k1)} & {r_.cap_ratio:.3f} & {r_['gainAR_0.3']:.1f} & {r_['gainAR_0.6']:.1f} & {r_['gainAR_0.9']:.1f} & {r_['gainBS_0.3']:.2f} & {r_['gainBS_0.6']:.2f}\\\\")
     L += [r"\bottomrule", r"\end{tabular}",
-          notes(r"Exact capped birth--death computations ($B=256$) with effective acceptance $\tilde\alpha=\alpha(1-1/L)$, $L=211$. Cap.\ ratio: capacity of a full batch under $k^*$ relative to no speculation (Remark~\ref{rem:cap}). The best static policy is chosen separately for each load among $k=0,\dots,6$. The baseline is $\nu=0.05$, $\alpha=0.71$, $d=0.93$.", "0.97"),
+          notes(r"Exact capped birth--death computations ($B=256$) with effective acceptance $\tilde\alpha=\alpha(1-1/L)$, $L=211$. Capacity ratio: capacity of a full batch under $k^*$ relative to no speculation (Remark~\ref{rem:cap}). The best static policy is chosen separately for each load among $k=0,\dots,6$. The baseline is $\nu=0.05$, $\alpha=0.71$, $d=0.93$.", "0.97"),
           r"\end{table}"]
     wr("tabEC_sensitivity.tex", L)
 
@@ -428,7 +428,7 @@ def table_trace_robust():
 def table_trace_classes():
     pc = rd("trace_prompt_classes.csv"); am = rd("trace_acceptance_mix_raw.csv")
     pols = ["AR", "common depth", "token", "completion", "work", "time per token"]
-    head = ["No spec.", "Common", "Token", "Compl.", "Work", "Time/token"]
+    head = ["No draft", "Common", "Token", "Completion", "Work", "Time/token"]
     L = [r"\begin{table}[!ht]", r"\centering", r"\caption{Trace-driven robustness: classes defined by prompt length and by acceptance (mean response time, ms).}",
          r"\label{tab:ecclasses}", r"\footnotesize", r"\setlength{\tabcolsep}{4pt}", r"\begin{tabular}{llr" + "r" * len(pols) + "}", r"\toprule",
          r"Classes & Acceptance & $\rho$ & " + " & ".join(head) + r"\\", r"\midrule"]
@@ -468,7 +468,7 @@ def table_sweeps():
               r"Merged code and conversation traces at the baseline acceptance rates; verification overhead $\nu$ and drafting cost $d$ (scaled by 0.25 or 1) varied; five evaluation replications. Negative entries mean that the rule beat the time-per-token rule.")]
     for df, keys, cap, label, fmt, note in parts:
         L = [r"\begin{table}[!ht]", r"\centering", r"\caption{" + cap + "}", r"\label{" + label + "}", r"\footnotesize",
-             r"\begin{tabular}{llrrrr}", r"\toprule", r"Setting & $\rho$ & No spec. & Common & Token & Completion\\", r"\midrule"]
+             r"\begin{tabular}{llrrrr}", r"\toprule", r"Setting & $\rho$ & No draft & Common & Token & Completion\\", r"\midrule"]
         G = df.groupby(keys + ["rho", "policy"])["mean"].mean().unstack("policy")
         for k, sub in G.groupby(level=[0, 1]):
             first = True
