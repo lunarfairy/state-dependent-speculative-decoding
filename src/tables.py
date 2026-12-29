@@ -368,17 +368,26 @@ def table6():
 
     L = [r"\begin{table}[!ht]", r"\centering", r"\caption{Quantities in the proof of Proposition~\ref{prop:unstable}.}", r"\label{tab:ecstab}",
          r"\footnotesize", r"\setlength{\tabcolsep}{4pt}", r"\begin{tabular}{lr}", r"\toprule", r"Quantity & Value\\", r"\midrule",
-         f"Effective acceptance rates $\\tilde\\alpha_1,\\tilde\\alpha_2$ & {f['alpha_eff_1']:.5f}, {f['alpha_eff_2']:.5f}\\\\",
+         r"\multicolumn{2}{l}{\emph{Panel A: Exact parameters and certified analytical bounds used in the proof}}\\",
+         f"Effective acceptance rates $\\tilde\\alpha_1,\\tilde\\alpha_2$ & $399/800={f['alpha_eff_1']:.5f}$, $99/200={f['alpha_eff_2']:.5f}$\\\\",
          f"Base and effective loads $\\rho_\\infty$, $\\rho_{{\\mathrm{{eff}}}}$ & {f['rho_base']:.2f}, {f['rho_eff']:.2f}\\\\",
          f"Index of class 2 under token weights, $\\tilde\\alpha_2/v_2$ & {f['index_token_2']:.5f}\\\\",
-         f"Class 1 speculates under token weights iff $x<0.995+{f['token_region_slope']:.3f}\\,y$, i.e.\\ share below & {f['token_region_f']:.4f}\\\\",
-         f"Fluid band where both classes grow, $[f_{{\\mathrm{{lo}}}},f_{{\\mathrm{{hi}}}}]$ & [{f['band_lo']:.4f}, {f['band_hi']:.4f}]\\\\",
-         f"Attracting ray $f^*$ and growth rate along it (per ms) & {f['f_star']:.4f}, {sci(f['growth_rate_along_ray'], 3)}\\\\",
-         f"Half-width $\\delta$ of the band used in the proof & {f['delta']:.4f}\\\\",
-         f"$\\min q_1$, $\\min q_2$ on $[f_-,f_+]$ & {sci(f['min_qx_band'], 3)}, {sci(f['min_qy_band'], 3)}\\\\",
-         f"$\\min g_1$ on $[f_-,f^*]$, $\\min g_2$ on $[f^*,f_+]$ & {sci(f['min_qu1_lower_half'], 3)}, {sci(f['min_qu2_upper_half'], 3)}\\\\",
-         r"\bottomrule", r"\end{tabular}",
-         notes(r"Numerically evaluated on a uniform grid of 200{,}001 values of $f$.", "0.8"), r"\end{table}"]
+         f"Class 1 speculates iff $x\\ge1,\\,401x<399+796y$ (asymp.\\ share) & $796/1197$ ($\\approx {f['token_region_f']:.4f}$)\\\\",
+         r"Positive-drift band $(f_{\mathrm{lo}},f_{\mathrm{hi}})$ & $(704/1952,\; 640/1519)$\\",
+         r"Attracting ray $f^*=(\sqrt{3{,}225{,}505}-1455)/866$ & $\in(0.393728750265,\;0.393728750266)$\\",
+         r"Half-width $\delta$ of the barrier band $[f_-,f_+]$ & 0.0069\\",
+         r"Analytical lower bounds: $q_1(f_+)$, $q_2(f_-)$, $g_3$ & $3.07\times 10^{-5}$, $4.94\times 10^{-5}$, $8.0\times 10^{-5}$\\",
+         r"Analytical lower bound: $\min_{[f_-,f^*]}g_1=\min_{[f^*,f_+]}g_2$ & $7.1\times 10^{-7}$ (both halves)\\",
+         r"\midrule",
+         r"\multicolumn{2}{l}{\emph{Panel B: Illustrative estimates on a 200{,}001-point uniform grid (not used as proof bounds)}}\\",
+         f"Grid band $[f_{{\\mathrm{{lo}}}},f_{{\\mathrm{{hi}}}}]$ & [{f['band_lo']:.4f}, {f['band_hi']:.4f}]\\\\",
+         f"Grid center, half-width, and growth rate at the center (per ms) & {f['f_star']:.8f}, {f['delta']:.8f}, {sci(f['growth_rate_along_ray'], 3)}\\\\",
+         f"Grid $\\min q_1$, $\\min q_2$ on $[f_-,f_+]$ & {sci(f['min_qx_band'], 3)}, {sci(f['min_qy_band'], 3)}\\\\",
+         f"Grid $\\min g_1$ on $[f_-,f^*]$, $\\min g_2$ on $[f^*,f_+]$ & {sci(f['min_qu1_lower_half'], 3)}, {sci(f['min_qu2_upper_half'], 3)}\\\\",
+         r"\bottomrule",
+         r"\end{tabular}",
+         notes(r"Panel~A lists exact parameter values, the strict finite-state speculation region for class~1 (taking shallow depth on ties; any tie-breaking rule agrees throughout the barrier band because $f_+<796/1197$), and analytical lower bounds certified by monotonicity and rational evaluation at the enclosure for $f^*$. Panel~B uses the center and half-width estimated in the numerical scan to define its two half-intervals. Its grid minima are illustrative and do not establish the continuous bounds in Panel~A.", "0.92"),
+         r"\end{table}"]
     wr("tabEC_stability.tex", L)
 
 
