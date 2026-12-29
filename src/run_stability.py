@@ -1,8 +1,8 @@
 """Stability of multi-class rules (Proposition 3 and Section 6.6).
 
 Part 1: the two-class example of Proposition 3 (K = 1, a = 1, d = 0, b = v = (1, 4), alpha = (0.5, 0.5),
-L = (400, 100), lam = (0.0005, 0.00195)).  Base load 0.98 and effective load 0.98 (< 1), so ordinary decoding
-and the work-weighted rule are stable, but the token rule is transient.  We numerically evaluate the fluid-band quantities on a dense grid and simulate the Markov chain (Gillespie) under each rule.
+L = (400, 100), lam = (0.0005, 0.00195)).  Base and effective loads are both 0.98. We evaluate the
+fluid-band quantities on a dense grid and simulate the Markov chain under each rule (Gillespie).
 Part 2: a calibrated long/short-context mix in the capped step-level simulator.
 """
 import os, sys, time
@@ -34,7 +34,7 @@ def fluid_rates(f, spec):
     return f * E[0][k1] / (L[0] * den), (1 - f) * E[1][k2] / (L[1] * den)
 
 
-# token-rule region: k1 = 1 iff x < (ae1 + (4 ae1 - 1) y) / (1 - ae1)  (derived in EC.1)
+# token-rule region: for x > 0, k1 = 1 iff x < (ae1 + (4 ae1 - 1) y) / (1 - ae1)  (derived in EC.1)
 slope = (4 * ae[0] - 1) / (1 - ae[0]); facts["token_region_slope"] = slope
 fA = slope / (1 + slope); facts["token_region_f"] = fA
 fs = np.linspace(1e-6, fA - 1e-6, 200001)

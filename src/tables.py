@@ -136,7 +136,7 @@ def table2():
             cells.append(f"{x.ET_exact_ms:,.0f} ({100*x.relerr:+.1f})")
         L.append(nm2[p] + " & " + " & ".join(cells) + r" & \\")
     L += [r"\bottomrule", r"\end{tabular}",
-          notes(r"Poisson arrivals, geometric output lengths, cache lengths fixed at the class means, batch cap 256. Simulation: five replications of 150{,}000 requests (the first 10\% discarded); the half-widths of 95\% Student $t$ intervals ($t_{0.975,4}=2.776$) are at most 3.6\% of the mean in every stable case (Tables~\ref{tab:ecvalid} and~\ref{tab:ecvalid2}). ``Overloaded'' marks static policies whose capped utilization $u=\lambda/\mu(B,k)$ is at least one. Load is relative to the no-speculation capacity of a full batch.", "0.92"),
+          notes(r"Poisson arrivals, geometric output lengths, cache lengths fixed at the class means, batch cap 256. Simulation: five replications of 150{,}000 requests (the first 10\% discarded); the half-widths of 95\% Student $t$ intervals ($t_{0.975,4}=2.776$) are at most 3.6\% of the simulated mean for single-class runs with $u<0.95$ and all two-class runs. The conversation case with $k=4$ at load 0.6 has $u=0.996$ and a relative half-width of 25.9\% (Tables~\ref{tab:ecvalid} and~\ref{tab:ecvalid2}). ``Overloaded'' marks static policies whose capped utilization $u=\lambda/\mu(B,k)$ is at least one. Load is relative to the no-speculation capacity of a full batch.", "0.92"),
           r"\end{table}"]
     wr("tab2_validation.tex", L)
     # full tables for the companion
@@ -217,13 +217,13 @@ def table3():
     L += [r"\midrule", "Best static depths (common; per class) & " + " & ".join(f"{kcom(r_)}; {kpc(r_)}" for r_ in rhos) + r"\\",
           "States in the truncated grid & " + " & ".join(f"{int(dg.loc[r_,'states']):,}" for r_ in rhos) + r"\\",
           r"\bottomrule", r"\end{tabular}",
-          notes(r"Capped Markov decision process ($B=256$; batch composition above the cap proportional to the numbers present), effective acceptance rates, draft lengths $0,\dots,6$. Weights: token $w_j=1$, completion $w_j=1/L_j$, work $w_j=b_j^{\mathrm{eff}}$, time per token $w_j=c_j(M)$ of \eqref{eq:tpt}. Load $\rho=\sum_j\lambda_jL_j(b_j+a/B)$. The optimum is computed by policy iteration and certified by Bellman bounds (Table~\ref{tab:ecdiag}). Static benchmarks are optimized over all depths for each load (per-class pairs up to $\rho=0.7$); ``unstable'' marks rules whose stationary mass at the grid boundary exceeds $10^{-6}$, which indicates that the rule is unstable or too close to its stability limit for the truncated model to resolve; 0.000 denotes a gap below 0.0005\%.", "0.95"),
+          notes(r"Capped Markov decision process ($B=256$; batch composition above the cap proportional to the numbers present), effective acceptance rates, draft lengths $0,\dots,6$. Weights: token $w_j=1$, completion $w_j=1/L_j$, work $w_j=b_j^{\mathrm{eff}}$, time per token $w_j=c_j(M)$ of \eqref{eq:tpt}. Load $\rho=\sum_j\lambda_jL_j(b_j+a/B)$. The optimum is computed by policy iteration and certified by Bellman bounds (Table~\ref{tab:ecdiag}). Static benchmarks minimize average queue length among depths with boundary mass below $10^{-8}$ (per-class pairs through $\rho=0.7$); ``unstable'' marks rules whose stationary mass at the grid boundary exceeds $10^{-6}$, which indicates that the rule is unstable or too close to its stability limit for the truncated model to resolve; 0.000 denotes a gap below 0.0005\%.", "0.95"),
           r"\end{table}"]
     wr("tab3_twoclass.tex", L)
 
     # companion: certificates and diagnostics
     L = [r"\begin{table}[!ht]", r"\centering", r"\caption{Azure two-class model: numerical certificates and policy diagnostics.}",
-         r"\label{tab:ecdiag}", r"\footnotesize", r"\setlength{\tabcolsep}{5pt}", r"\begin{tabular}{l" + "r" * len(rhos) + "}", r"\toprule",
+         r"\label{tab:ecdiag}", r"\footnotesize", r"\setlength{\tabcolsep}{3pt}", r"\begin{tabular}{l" + "r" * len(rhos) + "}", r"\toprule",
          "Quantity & " + " & ".join(f"$\\rho={x}$" for x in rhos) + r"\\", r"\midrule"]
 
     def drow(label, fn):
@@ -232,7 +232,7 @@ def table3():
           drow("Policy iterations, unrestricted / common depth", lambda x: f"{int(x.PI_iters)} / {int(x.common_PI_iters)}"),
           drow("Largest Poisson-equation residual", lambda x: sci(x.PI_residual, 1)),
           drow("Relative width of Bellman bounds on $g^*$", lambda x: sci((x.bellman_hi-x.bellman_lo)/x.g_opt, 1)),
-          "Largest boundary mass of stable rules & " + " & ".join(sci(t[(t.rho == r_) & (t.edge <= 1e-6)].edge.max(), 0) for r_ in rhos) + r"\\",
+          "Largest retained boundary mass & " + " & ".join(sci(t[(t.rho == r_) & (t.edge <= 1e-6)].edge.max(), 0) for r_ in rhos) + r"\\",
           drow("Change of optimum on a 25\\% larger grid (\\%)", lambda x: sci(100*abs(x.ET_opt_largergrid/(t[(t.rho==x.name)&(t.policy=='MDP optimum')].ET.iloc[0])-1), 0)),
           r"\midrule", r"\multicolumn{" + str(1 + len(rhos)) + r"}{l}{\emph{Depths, weighted by each policy's stationary law}}\\",
           drow("Optimal: share with unequal depths", lambda x: f"{x.opt_p_unequal_mixed:.3f}"),
@@ -252,7 +252,7 @@ def table3():
           drow("Token weights", lambda x: "1"),
           drow("Completion weights", lambda x: f"{CFG.class_params(0.05)[1]['code']['L']/CFG.class_params(0.05)[1]['conv']['L']:.2f}"),
           r"\bottomrule", r"\end{tabular}",
-          notes(r"Shares of states are weighted by the policy's own stationary law over states with both classes present, except where stated; the conversation depth-0 share and code depth-$\ge5$ share for completion weights are separate conditional probabilities, not a joint event. Bellman bounds: $\min_{\bm n}B_h(\bm n)\le g^*\le\max_{\bm n}B_h(\bm n)$ for the relative value $h$ of the returned policy (Section~\ref{ec:mdp}). Marginal values are $[h(\bm n)-h(\bm n-\bm e_j)]/L_j$, weighted by the optimal policy's stationary law over mixed states; the time-per-token weight median is weighted over all states under the optimal stationary law. ``Loss'' is the performance-difference decomposition of $g_\pi-g^*$; batches of at least 90 requests are those at or beyond the conversation threshold $\bar n$.", "0.95"),
+          notes(r"Shares condition on both classes being present under each policy. The two completion-weight shares are separate. Mean depths condition on the corresponding class being present. Bellman bounds: $\min_{\bm n}B_h(\bm n)\le g^*\le\max_{\bm n}B_h(\bm n)$ for the relative value $h$ of the returned policy (Section~\ref{ec:mdp}). Marginal values are $[h(\bm n)-h(\bm n-\bm e_j)]/L_j$, with ratios weighted by the optimal stationary law on mixed states with positive code marginal value; the time-per-token weight median is weighted over all states under the optimal stationary law. ``Loss'' is the performance-difference decomposition of $g_\pi-g^*$; batches of at least 90 requests are those at or beyond the conversation threshold $\bar n$.", "0.95"),
           r"\end{table}"]
     wr("tabEC_mdpdiag.tex", L)
 
@@ -278,7 +278,7 @@ def table4():
                 cells.append(pct(g, 2, tiny=5e-3) if np.isfinite(g) else "unst.")
             L.append(f"\\quad & {x.rho:.1f} & {x.MDP:,.0f} & " + " & ".join(cells) + r"\\")
     L += [r"\bottomrule", r"\end{tabular}",
-          notes(r"Capped average-cost MDPs ($B=256$) except the stylized design (uncapped, $a=1$, $d=0.1$). Designs: \emph{Acceptance}: equal lengths and costs (conversation values), acceptance rates as stated, equal arrival rates. \emph{Easy class longer/shorter}: acceptance 0.9 and 0.3 with output lengths 211 and 140 tokens, assigned to the easy class or to the hard one. \emph{Length only}: code and conversation lengths, equal acceptance 0.71 and costs, equal work shares. \emph{Code and conversation, equal work}: the calibrated classes with equal work shares. \emph{Long and short prompts}: conversation requests with prompts of at least 2,048 and below 256 tokens (trace proportions, or equal work). \emph{Stylized}: lengths 20 and 80, $b=(4,1)$, $v=(3.3,0.9)$, acceptance 0.8. ``Common'': one depth per step chosen online for the batch's token throughput; ``Common MDP'': best policy restricted to equal depths. Entries below 0.005 are shown as 0.00.", "0.97"),
+          notes(r"Capped average-cost MDPs ($B=256$) except the stylized design (uncapped, $a=1$, $d=0.1$). Equal work means equal $\lambda_j L_j b_j$ across classes. Designs: \emph{Acceptance}: equal lengths and costs (conversation values), acceptance rates as stated, equal arrival rates. \emph{Easy class longer/shorter}: acceptance 0.9 and 0.3 with output lengths 211.1 and 140 tokens, assigned to the easy class or to the hard one. \emph{Length only}: code and conversation lengths, equal acceptance 0.71 and costs, equal work shares. \emph{Code and conversation, equal work}: the calibrated classes with equal work shares. \emph{Long and short prompts}: conversation requests with prompts of at least 2,048 and below 256 tokens (trace proportions, or equal work). \emph{Stylized}: lengths 20 and 80, $b=(4,1)$, $v=(3.3,0.9)$, acceptance 0.8. ``Common'': one depth per step chosen online for the batch's token throughput; ``Common MDP'': best policy restricted to equal depths. Entries below 0.005 are shown as 0.00.", "0.97"),
           r"\end{table}"]
     wr("tab4_factorial.tex", L)
 
@@ -367,7 +367,7 @@ def table6():
     wr("tab5_stability.tex", L)
 
     L = [r"\begin{table}[!ht]", r"\centering", r"\caption{Quantities in the proof of Proposition~\ref{prop:unstable}.}", r"\label{tab:ecstab}",
-         r"\small", r"\begin{tabular}{lr}", r"\toprule", r"Quantity & Value\\", r"\midrule",
+         r"\footnotesize", r"\setlength{\tabcolsep}{4pt}", r"\begin{tabular}{lr}", r"\toprule", r"Quantity & Value\\", r"\midrule",
          f"Effective acceptance rates $\\tilde\\alpha_1,\\tilde\\alpha_2$ & {f['alpha_eff_1']:.5f}, {f['alpha_eff_2']:.5f}\\\\",
          f"Base and effective loads $\\rho_\\infty$, $\\rho_{{\\mathrm{{eff}}}}$ & {f['rho_base']:.2f}, {f['rho_eff']:.2f}\\\\",
          f"Index of class 2 under token weights, $\\tilde\\alpha_2/v_2$ & {f['index_token_2']:.5f}\\\\",
@@ -441,7 +441,7 @@ def table_trace_classes():
             first = False
         L.append(r"\addlinespace")
     g = am.groupby(["mix", "alpha_lo", "rho", "policy"])["mean"].mean()
-    for mix, nm in [("random halves", "Random halves"), ("easy class longer", "Easy class longer"), ("easy class shorter", "Easy class shorter")]:
+    for mix, nm in [("random halves", "Random split"), ("easy class longer", "Easy class longer"), ("easy class shorter", "Easy class shorter")]:
         for alo in sorted(am[am.mix == mix].alpha_lo.unique(), reverse=True):
             first = True
             for rho in sorted(am[(am.mix == mix) & (am.alpha_lo == alo)].rho.unique()):
@@ -452,7 +452,7 @@ def table_trace_classes():
             L.append(r"\addlinespace")
     L = L[:-1]
     L += [r"\bottomrule", r"\end{tabular}",
-          notes(r"Conversation trace with its own lengths and arrival times. Prompt classes: requests with prompts of at least 2,048 tokens versus below 256 (the rest removed), or all requests in three classes. Acceptance mixes: requests split at random into two halves, or by output length at the median with the easy class (acceptance 0.9) holding the longer or the shorter half. Completion weights coincide with token weights when the classes have equal mean lengths (random halves). Ten evaluation replications for prompt classes, five for acceptance mixes.", "0.97"),
+          notes(r"Conversation trace with its own lengths and arrival times. Prompt classes: requests with prompts of at least 2,048 tokens versus below 256 (the rest removed), or all requests in three classes. Acceptance mixes: requests are assigned independently to either class with probability 0.5, or split at the median output length (above 129 versus at most 129 tokens). The easy class has acceptance 0.9. Dashes indicate that completion weights were not evaluated for the random split. Ten evaluation replications for prompt classes, five for acceptance mixes.", "0.97"),
           r"\end{table}"]
     wr("tabEC_classes.tex", L)
 

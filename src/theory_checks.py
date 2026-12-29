@@ -101,7 +101,7 @@ for _ in range(40):
     ae = al * (1 - 1 / L)
     e1 = abs(np.minimum(R, G).mean() / float(M.E(k, ae)) - 1); e2 = abs((R <= G).mean() / (float(M.E(k, ae)) / L) - 1)
     worst = max(worst, e1, e2 if L < 50 else 0)
-print(f"Exact geometric truncation identity: largest relative Monte Carlo deviation {worst:.4f} (400,000 draws each)")
+print(f"Exact geometric truncation identity: largest relative Monte Carlo deviation (mean gain for all cases, completion probability only for L < 50) {worst:.4f} (400,000 draws each)")
 
 # Theorem 2(b) at the cap: speculation raises capped capacity iff U > B D
 rng = np.random.default_rng(13); mism = 0

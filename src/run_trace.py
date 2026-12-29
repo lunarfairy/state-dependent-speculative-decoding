@@ -1,7 +1,7 @@
 """Trace-driven experiments (Table 6, Figure 5, and the robustness checks of Section 6.7).
 
 Selection of static benchmarks uses seeds 1-3; main, window, prompt-class, and even-arrival comparisons use seeds 11-20, while acceptance-mix, acceptance-sweep, and cost-sensitivity runs use seeds 11-15.
-The first 10% of requests (in arrival order) are discarded as warm-up.
+Whole-trace summaries discard the first 10% of requests in arrival order. The six windows include all arrivals.
 """
 import os, sys, time
 import numpy as np
